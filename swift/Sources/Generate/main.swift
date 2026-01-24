@@ -161,7 +161,8 @@ struct MossFormer2CLI: ParsableCommand {
         mixedAudio = loadedAudio.asArray(Float.self)
 
         samples = mixedAudio.count
-        print("Loaded Audio: \(samples) samples, \(sampleRate) Hz, \(String(format: "%.2f", Double(samples) / Double(sampleRate)))s")
+        let inputRMS = sqrt(mixedAudio.map { $0 * $0 }.reduce(0, +) / Float(samples))
+        print("Loaded Audio: \(samples) samples, \(sampleRate) Hz, \(String(format: "%.2f", Double(samples) / Double(sampleRate)))s, RMS=\(String(format: "%.4f", inputRMS))")
 
         let audioCreateTime = Date().timeIntervalSince(audioStartTime)
         print("Audio loading: \(String(format: "%.3f", audioCreateTime))s")
@@ -243,16 +244,22 @@ struct MossFormer2CLI: ParsableCommand {
 
             // Remove batch dimension and save
             let sourceAudio = source.squeezed(axis: 0)
-
-            let normalizedAudio = normalizeToPeak(sourceAudio, targetPeak: 1.0)
-            try audioSaver.save(normalizedAudio, to: filepath)
-
-            // Calculate RMS for info (after normalization to match Python output)
             var audioData = sourceAudio.asArray(Float.self)
-            let maxVal = audioData.map { abs($0) }.max() ?? 1.0
+
+            let outputRMS = sqrt(audioData.map { $0 * $0 }.reduce(0, +) / Float(audioData.count))
+            if outputRMS > 1e-8 {
+                let scale = inputRMS / outputRMS
+                audioData = audioData.map { $0 * scale }
+            }
+
+            let maxVal = audioData.map { abs($0) }.max() ?? 0.0
             if maxVal > 1.0 {
                 audioData = audioData.map { $0 / maxVal }
             }
+
+            let outputMLX = MLXArray(audioData)
+            try audioSaver.save(outputMLX, to: filepath)
+
             let rms = sqrt(audioData.map { $0 * $0 }.reduce(0, +) / Float(audioData.count))
 
             print("   - \(filename): \(audioData.count) samples, RMS=\(String(format: "%.4f", rms))")

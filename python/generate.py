@@ -183,7 +183,7 @@ def separate_audio(model, audio):
     print(f"✅ Separated into {len(sources)} sources")
     return sources
 
-def save_sources(sources, output_path, sample_rate=16000):
+def save_sources(sources, output_path, sample_rate=16000, input_rms=None):
     """
     Save separated audio sources to files.
 
@@ -191,6 +191,7 @@ def save_sources(sources, output_path, sample_rate=16000):
         sources: List of separated source arrays
         output_path: Base path for output files (or directory)
         sample_rate: Audio sample rate for output files
+        input_rms: RMS of the mixed input audio for normalization
 
     Returns:
         List of saved file paths
@@ -209,7 +210,11 @@ def save_sources(sources, output_path, sample_rate=16000):
     saved_files = []
 
     for i, source in enumerate(sources, 1):
-        # Normalize to prevent clipping
+        if input_rms is not None:
+            output_rms = np.sqrt(np.mean(source**2))
+            if output_rms > 1e-8:
+                source = source * (input_rms / output_rms)
+
         max_amp = np.abs(source).max()
         if max_amp > 1.0:
             source = source / max_amp
@@ -253,12 +258,13 @@ def main(model_name, input_path, output_path):
 
         # Load audio
         audio, sr = load_audio(input_path, config['sample_rate'])
+        input_rms = np.sqrt(np.mean(audio**2))
 
         # Run separation
         sources = separate_audio(model, audio)
 
         # Save results
-        saved_files = save_sources(sources, output_path, sr)
+        saved_files = save_sources(sources, output_path, sr, input_rms=input_rms)
 
         # Summary
         print("\n" + "=" * 70)
