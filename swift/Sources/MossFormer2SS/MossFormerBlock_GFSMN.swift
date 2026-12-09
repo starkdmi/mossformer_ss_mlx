@@ -43,7 +43,7 @@ public class MossFormerBlockGFSMN: Module {
         // Rotary positional embedding for attention
         let rotaryPosEmb = RoPE(
             dimensions: min(32, queryKeyDim),
-            traditional: false,
+            traditional: true, // Adjacent pairs, matching rotary_embedding_torch in the PyTorch original
             base: 10000
         )
         

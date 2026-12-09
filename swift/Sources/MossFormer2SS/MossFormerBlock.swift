@@ -65,7 +65,7 @@ public class MossFormerBlock: Module {
         // Max rotary embedding dimensions of 32, partial Rotary embeddings
         let rotaryPosEmb = RoPE(
             dimensions: min(32, queryKeyDim),
-            traditional: false,
+            traditional: true, // Adjacent pairs, matching rotary_embedding_torch in the PyTorch original
             base: 10000
         )
         

@@ -57,7 +57,7 @@ class MossformerBlock_GFSMN_MLX(nn.Module):
         # PyTorch uses min(32, query_key_dim) for the rotary dimensions
         rotary_pos_emb = nn.RoPE(
             dims=min(32, query_key_dim),
-            traditional=False,
+            traditional=True,  # Adjacent pairs, matching rotary_embedding_torch in the PyTorch original
             base=10000
         )
 

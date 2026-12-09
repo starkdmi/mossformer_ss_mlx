@@ -64,7 +64,7 @@ class MossformerBlock_MLX(nn.Module):
         # Max rotary embedding dimensions of 32, partial Rotary embeddings
         rotary_pos_emb = nn.RoPE(
             dims=min(32, query_key_dim),
-            traditional=False,
+            traditional=True,  # Adjacent pairs, matching rotary_embedding_torch in the PyTorch original
             base=10000
         )
 
