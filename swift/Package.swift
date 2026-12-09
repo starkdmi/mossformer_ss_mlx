@@ -22,7 +22,9 @@ let package = Package(
     ],
     dependencies: [
         // Dependencies declare other packages that this package depends on.
-        .package(url: "https://github.com/ml-explore/mlx-swift", from: "0.18.0"),
+        // Capped below 0.30: from 0.30 on, mlx-swift requires macOS 14 and iOS 17,
+        // above this package's 13.3 and 16, and a fresh resolve then fails to build.
+        .package(url: "https://github.com/ml-explore/mlx-swift", "0.18.0" ..< "0.30.0"),
         .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.0.0"),
         .package(url: "https://github.com/starkdmi/SwiftAudio", exact: "1.0.0"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.2.0")
